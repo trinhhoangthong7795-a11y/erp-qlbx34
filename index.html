@@ -1,140 +1,935 @@
-<!doctype html>
+
+<!DOCTYPE html>
 <html lang="vi">
 <head>
-<meta charset="utf-8">
+<meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#123b66">
-<title>Tra cứu xe bãi 34</title>
+<title>QLBX ERP 34 - Tra cứu và nhập Excel</title>
+
 <style>
-:root{color-scheme:light;--navy:#123b66;--blue:#1769aa;--ink:#172b43;--muted:#64748b;--line:#dbe5ef;--bg:#f3f7fb;--green:#16845b}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);font-family:Arial,Helvetica,sans-serif;color:var(--ink);min-height:100vh}
-header{background:linear-gradient(120deg,#102f52,#1769aa);color:#fff;padding:22px 16px 28px}
-.wrap{width:min(760px,100%);margin:auto;padding:0 14px}
-.brand{font-size:12px;letter-spacing:1.4px;opacity:.8;font-weight:700}
-h1{font-size:24px;margin:8px 0 5px;line-height:1.2}.sub{font-size:13px;opacity:.86}
-main{margin:-14px auto 30px;position:relative}
-.searchbox{background:#fff;border-radius:16px;padding:14px;box-shadow:0 8px 26px #183b5d14;border:1px solid #e6edf5}
-label{display:block;font-size:12px;font-weight:700;color:#52677d;margin:0 0 8px}
-.searchrow{display:flex;gap:8px}
-input{min-width:0;flex:1;border:1.5px solid #cbd8e5;border-radius:11px;padding:14px 13px;font-size:17px;outline:none;color:var(--ink);background:#fff}
-input:focus{border-color:var(--blue);box-shadow:0 0 0 3px #1769aa18}
-button{border:0;border-radius:11px;background:var(--navy);color:#fff;padding:0 17px;font-size:14px;font-weight:700;min-height:48px}
-.meta{display:flex;justify-content:space-between;gap:10px;margin:12px 2px 0;font-size:11px;color:var(--muted)}
-#status{display:flex;align-items:center;gap:7px}
-.dot{width:7px;height:7px;border-radius:50%;background:#9aaabd;display:inline-block}
-.dot.ok{background:#16a36b}.dot.err{background:#d64b4b}
-#results{margin-top:14px}
-.hint{background:#fff;border:1px dashed #cbd8e5;border-radius:14px;padding:22px 16px;text-align:center;color:var(--muted);font-size:13px;line-height:1.6}
-.result-head{display:flex;justify-content:space-between;align-items:center;margin:16px 3px 9px;font-size:13px;font-weight:700}
-.count{font-size:11px;color:var(--muted);font-weight:500}
-.card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:9px;box-shadow:0 2px 8px #173c5d08}
-.top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
-.plate{font-size:19px;font-weight:800;letter-spacing:.3px;color:var(--navy);overflow-wrap:anywhere}
-.model{font-size:13px;color:#52677d;margin-top:4px}
-.pos{background:#e9f5ff;color:#145b91;border-radius:9px;padding:8px 10px;font-size:13px;font-weight:800;white-space:nowrap;max-width:48%;overflow-wrap:anywhere;text-align:center}
-.pos.none{background:#f1f3f6;color:#68788a}
-.foot{margin-top:10px;padding-top:9px;border-top:1px solid #edf1f5;font-size:11px;color:#8190a1;display:flex;justify-content:space-between;gap:8px}
-mark{background:#fff0b8;color:inherit;border-radius:3px;padding:0 1px}
-@media(max-width:390px){h1{font-size:21px}.plate{font-size:17px}.pos{font-size:12px;padding:7px}.searchrow button{padding:0 12px}}
+:root {
+  --navy:#123b66;
+  --blue:#1769aa;
+  --ink:#172b43;
+  --muted:#64748b;
+  --line:#dbe5ef;
+  --bg:#f3f7fb;
+  --green:#16845b;
+  --red:#b42318;
+}
+
+* { box-sizing:border-box; }
+
+body {
+  margin:0;
+  background:var(--bg);
+  font-family:Arial,sans-serif;
+  color:var(--ink);
+  min-height:100vh;
+}
+
+header {
+  background:linear-gradient(120deg,#102f52,#1769aa);
+  color:white;
+  padding:20px 16px 28px;
+}
+
+.wrap {
+  width:min(850px,100%);
+  margin:auto;
+  padding:0 14px;
+}
+
+.brand {
+  font-size:12px;
+  letter-spacing:1.3px;
+  font-weight:bold;
+}
+
+h1 {
+  font-size:23px;
+  margin:8px 0 5px;
+}
+
+.sub {
+  font-size:13px;
+  opacity:.9;
+}
+
+main {
+  margin:-14px auto 32px;
+  position:relative;
+}
+
+.panel {
+  background:white;
+  border:1px solid #e5edf5;
+  border-radius:15px;
+  padding:14px;
+  margin-bottom:12px;
+  box-shadow:0 5px 18px #183b5d0b;
+}
+
+label {
+  display:block;
+  font-size:12px;
+  font-weight:bold;
+  color:#52677d;
+  margin-bottom:7px;
+}
+
+input {
+  width:100%;
+  min-width:0;
+  border:1.5px solid #cbd8e5;
+  border-radius:10px;
+  padding:12px;
+  font-size:16px;
+  background:white;
+  color:var(--ink);
+}
+
+input:focus {
+  outline:2px solid #1769aa30;
+  border-color:var(--blue);
+}
+
+button {
+  border:0;
+  border-radius:10px;
+  background:var(--navy);
+  color:white;
+  padding:12px 15px;
+  font-weight:bold;
+  font-size:14px;
+  min-height:44px;
+  cursor:pointer;
+}
+
+button.secondary {
+  background:#eaf2f9;
+  color:var(--navy);
+}
+
+button:disabled {
+  opacity:.55;
+  cursor:wait;
+}
+
+.row {
+  display:flex;
+  gap:8px;
+  align-items:center;
+}
+
+.row input { flex:1; }
+
+.actions {
+  display:flex;
+  gap:8px;
+  flex-wrap:wrap;
+  margin-top:10px;
+}
+
+.meta {
+  display:flex;
+  justify-content:space-between;
+  gap:8px;
+  margin-top:10px;
+  font-size:11px;
+  color:var(--muted);
+}
+
+#status {
+  display:flex;
+  align-items:center;
+  gap:6px;
+}
+
+.dot {
+  width:7px;
+  height:7px;
+  border-radius:50%;
+  background:#9aaabd;
+}
+
+.dot.ok { background:#16a36b; }
+.dot.err { background:#d64b4b; }
+
+.hint {
+  background:white;
+  border:1px dashed #cbd8e5;
+  border-radius:13px;
+  padding:20px;
+  text-align:center;
+  color:var(--muted);
+  font-size:13px;
+  line-height:1.6;
+}
+
+.result-head {
+  display:flex;
+  justify-content:space-between;
+  margin:14px 3px 9px;
+  font-size:13px;
+  font-weight:bold;
+}
+
+.count {
+  font-size:11px;
+  color:var(--muted);
+  font-weight:normal;
+}
+
+.card {
+  background:white;
+  border:1px solid var(--line);
+  border-radius:13px;
+  padding:13px;
+  margin-bottom:8px;
+}
+
+.top {
+  display:flex;
+  justify-content:space-between;
+  gap:10px;
+}
+
+.plate {
+  font-size:18px;
+  font-weight:800;
+  color:var(--navy);
+  overflow-wrap:anywhere;
+}
+
+.model {
+  font-size:13px;
+  color:#52677d;
+  margin-top:4px;
+}
+
+.pos {
+  background:#e9f5ff;
+  color:#145b91;
+  border-radius:8px;
+  padding:7px 9px;
+  font-size:12px;
+  font-weight:bold;
+  max-width:45%;
+  text-align:center;
+  overflow-wrap:anywhere;
+}
+
+.foot {
+  font-size:11px;
+  color:#8190a1;
+  border-top:1px solid #edf1f5;
+  margin-top:9px;
+  padding-top:8px;
+  display:flex;
+  justify-content:space-between;
+  gap:8px;
+}
+
+#file { display:none; }
+
+.notice {
+  font-size:12px;
+  line-height:1.55;
+  color:#63758a;
+  margin-top:8px;
+}
+
+.preview {
+  overflow:auto;
+  max-height:260px;
+  border:1px solid var(--line);
+  border-radius:9px;
+  margin-top:10px;
+}
+
+table {
+  border-collapse:collapse;
+  font-size:11px;
+  white-space:nowrap;
+  width:100%;
+}
+
+td,th {
+  padding:7px 9px;
+  border-bottom:1px solid #e8edf3;
+  text-align:left;
+}
+
+th {
+  background:#edf4fa;
+  position:sticky;
+  top:0;
+}
+
+.stats {
+  display:flex;
+  gap:8px;
+  flex-wrap:wrap;
+  margin-top:10px;
+}
+
+.stat {
+  background:#f0f5fa;
+  border-radius:9px;
+  padding:8px 10px;
+  font-size:12px;
+}
+
+@media(max-width:420px) {
+  h1 { font-size:21px; }
+  .row button { padding:0 13px; }
+  .plate { font-size:16px; }
+  .pos { font-size:11px; }
+}
 </style>
 </head>
+
 <body>
-<header><div class="wrap">
- <div class="brand">ERP QUẢN LÝ BÃI XE 34</div>
- <h1>Tra cứu thông tin xe</h1>
- <div class="sub">Nhập một vài ký tự biển số để tìm nhanh dòng xe và vị trí trong bãi</div>
-</div></header>
-<main class="wrap">
- <section class="searchbox">
-  <label for="q">BIỂN SỐ XE</label>
-  <div class="searchrow">
-   <input id="q" type="search" inputmode="search" autocomplete="off" placeholder="Ví dụ: 30A, 51K, 123..." aria-label="Nhập một phần biển số xe">
-   <button id="clear" type="button">Xóa</button>
+
+<header>
+  <div class="wrap">
+    <div class="brand">ERP QUẢN LÝ BÃI XE 34</div>
+    <h1>Tra cứu và cập nhật dữ liệu</h1>
+    <div class="sub">
+      Google Sheets · Tra cứu biển số / VIN · Nhập Excel
+    </div>
   </div>
-  <div class="meta"><span id="status"><i class="dot"></i> Đang kết nối dữ liệu</span><span id="updated">Chưa cập nhật</span></div>
- </section>
- <section id="results" aria-live="polite"><div class="hint">Đang tải dữ liệu tra cứu…</div></section>
+</header>
+
+<main class="wrap">
+
+  <section class="panel">
+    <label for="q">TÌM BIỂN SỐ / VIN</label>
+
+    <div class="row">
+      <input
+        id="q"
+        type="search"
+        autocomplete="off"
+        placeholder="Nhập một phần biển số hoặc 6 số VIN"
+      >
+      <button id="clear" class="secondary">Xóa</button>
+    </div>
+
+    <div class="meta">
+      <span id="status">
+        <i class="dot"></i> Đang kết nối
+      </span>
+      <span id="updated">Chưa cập nhật</span>
+    </div>
+  </section>
+
+  <section class="panel">
+    <strong>NHẬP DỮ LIỆU TỪ EXCEL</strong>
+
+    <div class="notice">
+      Chỉ đọc sheet <b>Xe trong bãi</b> trong file Excel.
+      Tiêu đề Excel ở hàng 4, dữ liệu từ hàng 5.
+      Khi nhập, hệ thống chuyển thành tiêu đề hàng 1,
+      dữ liệu từ hàng 2 trên Google Sheets.
+      Không thao tác với các sheet khác.
+    </div>
+
+    <div class="actions">
+      <button id="choose" class="secondary">
+        Chọn file Excel (.xlsx)
+      </button>
+
+      <button id="refresh" class="secondary">
+        Nạp lại dữ liệu
+      </button>
+    </div>
+
+    <input id="file" type="file" accept=".xlsx,.xls">
+
+    <div id="preview"></div>
+  </section>
+
+  <section id="results" aria-live="polite">
+    <div class="hint">Đang tải danh sách xe…</div>
+  </section>
+
 </main>
+
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+
 <script>
 'use strict';
-// Chỉ đọc dữ liệu đã được Admin xuất bản tại nhánh công khai tối giản.
-// Không đăng nhập, không có chức năng ghi/sửa/xóa.
-const DATABASE_URL='https://new-erp-608f6-default-rtdb.asia-southeast1.firebasedatabase.app';
-const PUBLIC_PATH='viewer_public/vehicles';
-const REFRESH_MS=20000;
-let rows=[];
-let lastUpdated=0;
-let loading=false;
-const $=id=>document.getElementById(id);
-function norm(s){return String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/gi,'d').toUpperCase().replace(/[^A-Z0-9]/g,'');}
-function escapeHtml(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
-function positionText(v){
- const raw=String(v.position||v.posLabel||'').trim();
- if(raw)return raw;
- const p=String(v.pos||'').split('|');
- if(p.length===3&&p[0])return 'Dãy '+p[0]+' · '+p[1]+' · '+String(p[2]).padStart(2,'0');
- return 'Chưa xếp vị trí';
+
+/*
+ * THAY URL DƯỚI ĐÂY BẰNG URL WEB APP APPS SCRIPT.
+ * URL phải kết thúc bằng /exec
+ */
+const API_URL = 'https://script.google.com/macros/s/AKfycbyxZP0FYS9CJgKIUflFC-0wzdaQ3zDRSyCuNqNrSUkYH2XOHJQWhaZS62MX23ipx9GW/exec';
+
+let vehicles = [];
+let pendingInventory = null;
+
+const $ = id => document.getElementById(id);
+
+
+/* =====================================================
+   HÀM CHUẨN HÓA TÌM KIẾM
+===================================================== */
+
+function norm(value) {
+  return String(value || '')
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/đ/gi, 'd')
+    .toUpperCase()
+    .replace(/[^A-Z0-9]/g, '');
 }
-function setStatus(text,type=''){
- $('status').innerHTML='<i class="dot '+(type==='ok'?'ok':type==='err'?'err':'')+'"></i>'+escapeHtml(text);
+
+
+function esc(value) {
+  return String(value ?? '').replace(
+    /[&<>"']/g,
+    c => ({
+      '&':'&amp;',
+      '<':'&lt;',
+      '>':'&gt;',
+      '"':'&quot;',
+      "'":'&#39;'
+    }[c])
+  );
 }
-function highlight(text,q){
- const safe=escapeHtml(text);
- const needle=norm(q);
- if(!needle)return safe;
- // Chỉ tô sáng khi chuỗi gốc có thể đối chiếu trực tiếp; tránh sai lệch chỉ số Unicode.
- const at=String(text||'').toUpperCase().indexOf(String(q||'').toUpperCase());
- if(at<0)return safe;
- return escapeHtml(String(text).slice(0,at))+'<mark>'+escapeHtml(String(text).slice(at,at+String(q).length))+'</mark>'+escapeHtml(String(text).slice(at+String(q).length));
+
+
+function setStatus(message, type = '') {
+  $('status').innerHTML =
+    '<i class="dot ' +
+    (type === 'ok' ? 'ok' : type === 'err' ? 'err' : '') +
+    '"></i>' +
+    esc(message);
 }
-function render(){
- const q=$('q').value.trim();
- const root=$('results');
- if(!q){root.innerHTML='<div class="hint">🔎 Nhập ít nhất 2 ký tự biển số để bắt đầu tra cứu</div>';return;}
- const nq=norm(q);
- if(nq.length<2){root.innerHTML='<div class="hint">Vui lòng nhập ít nhất 2 ký tự</div>';return;}
- const found=rows.filter(x=>{
-  const plate=norm(x.plate||x.key||'');
-  const vin=norm(x.vin||'');
-  return plate.includes(nq)||vin.includes(nq);
- }).sort((a,b)=>String(a.plate||a.key||'').localeCompare(String(b.plate||b.key||''),'vi'));
- if(!found.length){root.innerHTML='<div class="hint">Không tìm thấy xe phù hợp với “'+escapeHtml(q)+'”.<br>Thử nhập ít ký tự khác của biển số.</div>';return;}
- root.innerHTML='<div class="result-head"><span>KẾT QUẢ TRA CỨU</span><span class="count">'+found.length+' xe</span></div>'+
- found.slice(0,60).map(v=>{
-  const plate=String(v.plate||v.key||v.vin||'Chưa có biển số');
-  const model=String(v.model||'Chưa cập nhật dòng xe');
-  const pos=positionText(v);
-  const noPos=pos==='Chưa xếp vị trí';
-  return '<article class="card"><div class="top"><div><div class="plate">'+highlight(plate,q)+'</div><div class="model">'+escapeHtml(model)+'</div></div><div class="pos '+(noPos?'none':'')+'">'+escapeHtml(pos)+'</div></div><div class="foot"><span>Xe đang tồn bãi</span><span>Thông tin tra cứu</span></div></article>';
- }).join('')+(found.length>60?'<div class="hint">Hiển thị 60 kết quả đầu tiên. Nhập thêm ký tự để thu hẹp tìm kiếm.</div>':'');
+
+
+/* =====================================================
+   KẾT NỐI GOOGLE SHEETS
+===================================================== */
+
+function jsonp(url) {
+  return new Promise((resolve, reject) => {
+    const callbackName =
+      'qlbx_cb_' + Date.now() + '_' +
+      Math.floor(Math.random() * 1000000);
+
+    const script = document.createElement('script');
+
+    const timer = setTimeout(() => {
+      finish(new Error('Hết thời gian kết nối Google Sheets.'));
+    }, 20000);
+
+    function finish(error, data) {
+      clearTimeout(timer);
+      delete window[callbackName];
+      script.remove();
+
+      if (error) reject(error);
+      else resolve(data);
+    }
+
+    window[callbackName] = data => finish(null, data);
+
+    script.onerror = () => {
+      finish(new Error('Không tải được dữ liệu Google Sheets.'));
+    };
+
+    script.src =
+      url +
+      (url.includes('?') ? '&' : '?') +
+      'callback=' + callbackName +
+      '&_=' + Date.now();
+
+    document.body.appendChild(script);
+  });
 }
-async function loadData(){
- if(loading)return;loading=true;
- try{
-  const url=DATABASE_URL+'/'+PUBLIC_PATH+'.json';
-  const res=await fetch(url,{method:'GET',cache:'no-store'});
-  const data=await res.json().catch(()=>null);
-  if(!res.ok||data?.error)throw new Error(data?.error||('HTTP '+res.status));
-  rows=Array.isArray(data)?data.filter(Boolean):Object.entries(data||{}).map(([key,value])=>({...value,key}));
-  lastUpdated=Date.now();
-  $('updated').textContent='Tải lúc '+new Date(lastUpdated).toLocaleTimeString('vi-VN',{hour:'2-digit',minute:'2-digit'});
-  setStatus('Đã kết nối · '+rows.length+' xe','ok');
-  render();
- }catch(err){
-  const msg=String(err?.message||err);
-  if(/permission|denied|401|403/i.test(msg)){
-   setStatus('Firebase chưa cấp quyền đọc công khai','err');
-   $('results').innerHTML='<div class="hint">Chưa được cấp quyền đọc dữ liệu Viewer.<br>Admin cần xuất bản danh sách tra cứu và cấu hình quyền chỉ đọc công khai cho nhánh viewer_public.</div>';
-  }else{
-   setStatus('Không kết nối được dữ liệu','err');
-   if(!rows.length)$('results').innerHTML='<div class="hint">Không thể tải dữ liệu lúc này. Vui lòng kiểm tra kết nối Internet rồi thử lại.</div>';
+
+
+/* =====================================================
+   TẢI DỮ LIỆU
+===================================================== */
+
+async function loadData() {
+  if (!API_URL.startsWith('https://script.google.com/')) {
+    setStatus('Chưa cấu hình URL Apps Script', 'err');
+
+    $('results').innerHTML =
+      '<div class="hint">' +
+      'Hãy dán URL Web App kết thúc bằng /exec vào API_URL.' +
+      '</div>';
+
+    return;
   }
- }finally{loading=false;}
+
+  try {
+    setStatus('Đang tải dữ liệu');
+
+    const data = await jsonp(
+      API_URL + '?action=getVehicles'
+    );
+
+    if (!data || !data.ok) {
+      throw new Error(
+        data && data.error
+          ? data.error
+          : 'Không đọc được dữ liệu.'
+      );
+    }
+
+    vehicles = Array.isArray(data.rows)
+      ? data.rows
+      : [];
+
+    $('updated').textContent =
+      'Cập nhật ' +
+      new Date(
+        data.updatedAt || Date.now()
+      ).toLocaleTimeString('vi-VN');
+
+    setStatus(
+      'Đã kết nối · ' + vehicles.length + ' xe',
+      'ok'
+    );
+
+    render();
+
+  } catch (error) {
+    setStatus('Lỗi kết nối Google Sheets', 'err');
+
+    $('results').innerHTML =
+      '<div class="hint">' +
+      esc(error.message) +
+      '<br>Kiểm tra URL và quyền triển khai Web App.' +
+      '</div>';
+  }
 }
-$('q').addEventListener('input',render);
-$('clear').addEventListener('click',()=>{$('q').value='';render();$('q').focus();});
+
+
+/* =====================================================
+   TÌM KIẾM VÀ HIỂN THỊ XE
+===================================================== */
+
+function render() {
+  const query = $('q').value.trim();
+  const root = $('results');
+
+  if (!query) {
+    root.innerHTML =
+      '<div class="hint">' +
+      '🔎 Nhập ít nhất 2 ký tự biển số hoặc VIN để tra cứu.' +
+      '</div>';
+    return;
+  }
+
+  const keyword = norm(query);
+
+  if (keyword.length < 2) {
+    root.innerHTML =
+      '<div class="hint">Vui lòng nhập ít nhất 2 ký tự.</div>';
+    return;
+  }
+
+  /*
+   * Tìm kiếm trên:
+   * - Biển số / VIN
+   * - VIN
+   * - Nội dung các cột
+   * - Vị trí
+   * - Dòng xe
+   * - Tình trạng
+   *
+   * Không phụ thuộc riêng vào tên tiêu đề.
+   */
+  const found = vehicles.filter(vehicle => {
+    const searchable = norm([
+      vehicle.plate,
+      vehicle.vin,
+      vehicle.searchText,
+      ...Object.values(vehicle)
+    ].join(' '));
+
+    return searchable.includes(keyword);
+  }).slice(0, 100);
+
+  if (!found.length) {
+    root.innerHTML =
+      '<div class="hint">' +
+      'Không tìm thấy xe phù hợp với “' +
+      esc(query) +
+      '”.' +
+      '</div>';
+    return;
+  }
+
+  root.innerHTML =
+    '<div class="result-head">' +
+      '<span>KẾT QUẢ TRA CỨU</span>' +
+      '<span class="count">' +
+        found.length +
+        (found.length === 100 ? '+' : '') +
+        ' xe' +
+      '</span>' +
+    '</div>' +
+
+    found.map(vehicle => {
+      const plate =
+        vehicle.plate || 'Chưa có biển số';
+
+      const model =
+        vehicle.model || 'Chưa cập nhật dòng xe';
+
+      const position =
+        vehicle.position || 'Chưa xếp vị trí';
+
+      const status =
+        vehicle.status || 'Đang tồn bãi';
+
+      const sender =
+        vehicle['Người gửi'] || '';
+
+      return `
+        <article class="card">
+          <div class="top">
+            <div>
+              <div class="plate">${esc(plate)}</div>
+              <div class="model">${esc(model)}</div>
+            </div>
+
+            <div class="pos">${esc(position)}</div>
+          </div>
+
+          <div class="foot">
+            <span>${esc(status)}</span>
+            <span>${esc(sender)}</span>
+          </div>
+        </article>
+      `;
+    }).join('');
+}
+
+
+/* =====================================================
+   ĐỌC FILE EXCEL
+===================================================== */
+
+async function readExcel(file) {
+  if (!window.XLSX) {
+    throw new Error(
+      'Không tải được thư viện đọc Excel. Kiểm tra Internet.'
+    );
+  }
+
+  const buffer = await file.arrayBuffer();
+
+  const workbook = XLSX.read(buffer, {
+    type:'array',
+    cellDates:false
+  });
+
+  /*
+   * CHỈ LẤY SHEET XE TRONG BÃI.
+   * Không đọc sheet Lượt lưu bãi.
+   */
+  const sheet = workbook.Sheets['Xe trong bãi'];
+
+  if (!sheet) {
+    throw new Error(
+      'Không tìm thấy sheet "Xe trong bãi" trong file Excel.'
+    );
+  }
+
+  const inventory = XLSX.utils.sheet_to_json(
+    sheet,
+    {
+      header:1,
+      raw:false,
+      defval:''
+    }
+  );
+
+  if (inventory.length < 5) {
+    throw new Error(
+      'Sheet Excel không đủ dữ liệu. Cần tiêu đề ở hàng 4 và dữ liệu từ hàng 5.'
+    );
+  }
+
+  const headerB = norm(inventory[3][1] || '');
+
+  if (headerB !== norm('Biển số / VIN')) {
+    throw new Error(
+      'Không đúng cấu trúc: ô B4 phải là "Biển số / VIN".'
+    );
+  }
+
+  const headers = inventory[3].map(norm);
+
+  if (!headers.includes(norm('Vị trí'))) {
+    throw new Error('Không tìm thấy cột Vị trí ở hàng 4.');
+  }
+
+  if (!headers.includes(norm('Tình trạng'))) {
+    throw new Error('Không tìm thấy cột Tình trạng ở hàng 4.');
+  }
+
+  showPreview(inventory, file.name);
+}
+
+
+/* =====================================================
+   XEM TRƯỚC VÀ XÁC NHẬN GHI ĐÈ
+===================================================== */
+
+function showPreview(inventory, fileName) {
+  pendingInventory = inventory;
+
+  const dataCount = inventory
+    .slice(4)
+    .filter(row =>
+      row.some(value => String(value || '').trim() !== '')
+    ).length;
+
+  $('preview').innerHTML = `
+    <div class="stats">
+      <span class="stat">
+        <b>${dataCount}</b> xe trong bãi
+      </span>
+
+      <span class="stat">
+        <b>1</b> sheet được nhập
+      </span>
+    </div>
+
+    <div class="notice">
+      File: <b>${esc(fileName)}</b>
+      <br><br>
+
+      <b>CẢNH BÁO GHI ĐÈ:</b>
+      Khi xác nhận, toàn bộ nội dung hiện tại của sheet
+      <b>Xe trong bãi</b> trên Google Sheets sẽ được thay thế.
+      <br>
+      Sheet khác không bị thay đổi.
+    </div>
+
+    <div class="preview">
+      <table>
+        <thead>
+          <tr>
+            ${inventory[3].slice(0,8).map(value =>
+              `<th>${esc(value)}</th>`
+            ).join('')}
+          </tr>
+        </thead>
+
+        <tbody>
+          ${inventory.slice(4,7).map(row =>
+            '<tr>' +
+            row.slice(0,8).map(value =>
+              `<td>${esc(value)}</td>`
+            ).join('') +
+            '</tr>'
+          ).join('')}
+        </tbody>
+      </table>
+    </div>
+
+    <div class="actions">
+      <button id="importNow">
+        Xác nhận ghi đè
+      </button>
+
+      <button id="cancelPreview" class="secondary">
+        Hủy
+      </button>
+    </div>
+  `;
+
+  $('importNow').onclick = importNow;
+
+  $('cancelPreview').onclick = () => {
+    $('preview').innerHTML = '';
+    pendingInventory = null;
+  };
+}
+
+
+/* =====================================================
+   GỬI DỮ LIỆU LÊN GOOGLE SHEETS
+===================================================== */
+
+async function importNow() {
+  if (!pendingInventory) return;
+
+  const confirmed = confirm(
+    'XÁC NHẬN GHI ĐÈ?\n\n' +
+    'Toàn bộ nội dung sheet "Xe trong bãi" sẽ được thay thế.\n\n' +
+    'Các sheet khác không bị tác động.\n\n' +
+    'Bạn có chắc chắn muốn tiếp tục không?'
+  );
+
+  if (!confirmed) return;
+
+  const pin = prompt(
+    'Nhập PIN quản trị để xác nhận nhập Excel:'
+  );
+
+  if (pin === null) return;
+
+  if (!pin.trim()) {
+    alert('PIN không được để trống.');
+    return;
+  }
+
+  const button = $('importNow');
+
+  button.disabled = true;
+  button.textContent = 'Đang gửi dữ liệu…';
+
+  const importId =
+    'QLBX_' +
+    Date.now() +
+    '_' +
+    Math.random().toString(36).slice(2,10);
+
+  const payload = {
+    action:'importInventory',
+    pin:pin,
+    importId:importId,
+    inventory:pendingInventory
+  };
+
+  try {
+    /*
+     * no-cors không đọc được phản hồi POST.
+     * Sau khi gửi, HTML sẽ kiểm tra trạng thái qua GET.
+     */
+    await fetch(API_URL, {
+      method:'POST',
+      mode:'no-cors',
+      headers:{
+        'Content-Type':'text/plain;charset=utf-8'
+      },
+      body:JSON.stringify(payload)
+    });
+
+    $('preview').innerHTML =
+      '<div class="hint">Đã gửi yêu cầu. Đang kiểm tra kết quả nhập dữ liệu…</div>';
+
+    pendingInventory = null;
+
+    await checkImportStatus(importId);
+
+  } catch (error) {
+    alert('Không gửi được dữ liệu: ' + error.message);
+
+    button.disabled = false;
+    button.textContent = 'Xác nhận ghi đè';
+  }
+}
+
+
+/* =====================================================
+   KIỂM TRA KẾT QUẢ NHẬP
+===================================================== */
+
+async function checkImportStatus(importId) {
+  const delays = [1500, 2500, 4000, 6000, 8000];
+
+  for (const delay of delays) {
+    await new Promise(resolve => setTimeout(resolve, delay));
+
+    try {
+      const result = await jsonp(
+        API_URL +
+        '?action=importStatus&importId=' +
+        encodeURIComponent(importId)
+      );
+
+      if (result.status === 'success' && result.ok) {
+        $('preview').innerHTML =
+          '<div class="hint">' +
+          '✅ Nhập dữ liệu thành công.<br>' +
+          'Số xe đã nhập: <b>' +
+          Number(result.importedRows || 0) +
+          '</b><br>' +
+          'Sheet: Xe trong bãi' +
+          '</div>';
+
+        await loadData();
+        return;
+      }
+
+      if (result.status === 'failed') {
+        $('preview').innerHTML =
+          '<div class="hint">' +
+          '❌ Nhập dữ liệu thất bại:<br>' +
+          esc(result.error || 'Lỗi không xác định') +
+          '</div>';
+        return;
+      }
+
+    } catch (error) {
+      // Tiếp tục kiểm tra ở lần kế tiếp.
+    }
+  }
+
+  $('preview').innerHTML =
+    '<div class="hint">' +
+    'Chưa nhận được xác nhận cuối cùng từ Google Sheets. ' +
+    'Hãy bấm Nạp lại dữ liệu để kiểm tra. ' +
+    'Không nên gửi lại file ngay lập tức.' +
+    '</div>';
+}
+
+
+/* =====================================================
+   SỰ KIỆN GIAO DIỆN
+===================================================== */
+
+$('choose').onclick = () => {
+  $('file').click();
+};
+
+$('file').onchange = async event => {
+  const file = event.target.files[0];
+
+  if (!file) return;
+
+  $('preview').innerHTML =
+    '<div class="hint">Đang đọc file Excel…</div>';
+
+  try {
+    await readExcel(file);
+  } catch (error) {
+    $('preview').innerHTML =
+      '<div class="hint">' +
+      esc(error.message) +
+      '</div>';
+  }
+
+  event.target.value = '';
+};
+
+$('refresh').onclick = loadData;
+
+$('q').addEventListener('input', render);
+
+$('clear').onclick = () => {
+  $('q').value = '';
+  render();
+  $('q').focus();
+};
+
 loadData();
-setInterval(loadData,REFRESH_MS);
+
 </script>
 </body>
 </html>
