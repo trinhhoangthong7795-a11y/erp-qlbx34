@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#123b66">
+<title>Tra cứu xe bãi 34</title>
+<style>
+:root{color-scheme:light;--navy:#123b66;--blue:#1769aa;--ink:#172b43;--muted:#64748b;--line:#dbe5ef;--bg:#f3f7fb;--green:#16845b}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);font-family:Arial,Helvetica,sans-serif;color:var(--ink);min-height:100vh}
+header{background:linear-gradient(120deg,#102f52,#1769aa);color:#fff;padding:22px 16px 28px}
+.wrap{width:min(760px,100%);margin:auto;padding:0 14px}
+.brand{font-size:12px;letter-spacing:1.4px;opacity:.8;font-weight:700}
+h1{font-size:24px;margin:8px 0 5px;line-height:1.2}.sub{font-size:13px;opacity:.86}
+main{margin:-14px auto 30px;position:relative}
+.searchbox{background:#fff;border-radius:16px;padding:14px;box-shadow:0 8px 26px #183b5d14;border:1px solid #e6edf5}
+label{display:block;font-size:12px;font-weight:700;color:#52677d;margin:0 0 8px}
+.searchrow{display:flex;gap:8px}
+input{min-width:0;flex:1;border:1.5px solid #cbd8e5;border-radius:11px;padding:14px 13px;font-size:17px;outline:none;color:var(--ink);background:#fff}
+input:focus{border-color:var(--blue);box-shadow:0 0 0 3px #1769aa18}
+button{border:0;border-radius:11px;background:var(--navy);color:#fff;padding:0 17px;font-size:14px;font-weight:700;min-height:48px}
+.meta{display:flex;justify-content:space-between;gap:10px;margin:12px 2px 0;font-size:11px;color:var(--muted)}
+#status{display:flex;align-items:center;gap:7px}
+.dot{width:7px;height:7px;border-radius:50%;background:#9aaabd;display:inline-block}
+.dot.ok{background:#16a36b}.dot.err{background:#d64b4b}
+#results{margin-top:14px}
+.hint{background:#fff;border:1px dashed #cbd8e5;border-radius:14px;padding:22px 16px;text-align:center;color:var(--muted);font-size:13px;line-height:1.6}
+.result-head{display:flex;justify-content:space-between;align-items:center;margin:16px 3px 9px;font-size:13px;font-weight:700}
+.count{font-size:11px;color:var(--muted);font-weight:500}
+.card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:9px;box-shadow:0 2px 8px #173c5d08}
+.top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.plate{font-size:19px;font-weight:800;letter-spacing:.3px;color:var(--navy);overflow-wrap:anywhere}
+.model{font-size:13px;color:#52677d;margin-top:4px}
+.pos{background:#e9f5ff;color:#145b91;border-radius:9px;padding:8px 10px;font-size:13px;font-weight:800;white-space:nowrap;max-width:48%;overflow-wrap:anywhere;text-align:center}
+.pos.none{background:#f1f3f6;color:#68788a}
+.foot{margin-top:10px;padding-top:9px;border-top:1px solid #edf1f5;font-size:11px;color:#8190a1;display:flex;justify-content:space-between;gap:8px}
+mark{background:#fff0b8;color:inherit;border-radius:3px;padding:0 1px}
+@media(max-width:390px){h1{font-size:21px}.plate{font-size:17px}.pos{font-size:12px;padding:7px}.searchrow button{padding:0 12px}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+ <div class="brand">ERP QUẢN LÝ BÃI XE 34</div>
+ <h1>Tra cứu thông tin xe</h1>
+ <div class="sub">Nhập một vài ký tự biển số để tìm nhanh dòng xe và vị trí trong bãi</div>
+</div></header>
+<main class="wrap">
+ <section class="searchbox">
+  <label for="q">BIỂN SỐ XE</label>
+  <div class="searchrow">
+   <input id="q" type="search" inputmode="search" autocomplete="off" placeholder="Ví dụ: 30A, 51K, 123..." aria-label="Nhập một phần biển số xe">
+   <button id="clear" type="button">Xóa</button>
+  </div>
+  <div class="meta"><span id="status"><i class="dot"></i> Đang kết nối dữ liệu</span><span id="updated">Chưa cập nhật</span></div>
+ </section>
+ <section id="results" aria-live="polite"><div class="hint">Đang tải dữ liệu tra cứu…</div></section>
+</main>
+<script>
+'use strict';
+// Chỉ đọc dữ liệu đã được Admin xuất bản tại nhánh công khai tối giản.
+// Không đăng nhập, không có chức năng ghi/sửa/xóa.
+const DATABASE_URL='https://new-erp-608f6-default-rtdb.asia-southeast1.firebasedatabase.app';
+const PUBLIC_PATH='viewer_public/vehicles';
+const REFRESH_MS=20000;
+let rows=[];
+let lastUpdated=0;
+let loading=false;
+const $=id=>document.getElementById(id);
+function norm(s){return String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/gi,'d').toUpperCase().replace(/[^A-Z0-9]/g,'');}
+function escapeHtml(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function positionText(v){
+ const raw=String(v.position||v.posLabel||'').trim();
+ if(raw)return raw;
+ const p=String(v.pos||'').split('|');
+ if(p.length===3&&p[0])return 'Dãy '+p[0]+' · '+p[1]+' · '+String(p[2]).padStart(2,'0');
+ return 'Chưa xếp vị trí';
+}
+function setStatus(text,type=''){
+ $('status').innerHTML='<i class="dot '+(type==='ok'?'ok':type==='err'?'err':'')+'"></i>'+escapeHtml(text);
+}
+function highlight(text,q){
+ const safe=escapeHtml(text);
+ const needle=norm(q);
+ if(!needle)return safe;
+ // Chỉ tô sáng khi chuỗi gốc có thể đối chiếu trực tiếp; tránh sai lệch chỉ số Unicode.
+ const at=String(text||'').toUpperCase().indexOf(String(q||'').toUpperCase());
+ if(at<0)return safe;
+ return escapeHtml(String(text).slice(0,at))+'<mark>'+escapeHtml(String(text).slice(at,at+String(q).length))+'</mark>'+escapeHtml(String(text).slice(at+String(q).length));
+}
+function render(){
+ const q=$('q').value.trim();
+ const root=$('results');
+ if(!q){root.innerHTML='<div class="hint">🔎 Nhập ít nhất 2 ký tự biển số để bắt đầu tra cứu</div>';return;}
+ const nq=norm(q);
+ if(nq.length<2){root.innerHTML='<div class="hint">Vui lòng nhập ít nhất 2 ký tự</div>';return;}
+ const found=rows.filter(x=>{
+  const plate=norm(x.plate||x.key||'');
+  const vin=norm(x.vin||'');
+  return plate.includes(nq)||vin.includes(nq);
+ }).sort((a,b)=>String(a.plate||a.key||'').localeCompare(String(b.plate||b.key||''),'vi'));
+ if(!found.length){root.innerHTML='<div class="hint">Không tìm thấy xe phù hợp với “'+escapeHtml(q)+'”.<br>Thử nhập ít ký tự khác của biển số.</div>';return;}
+ root.innerHTML='<div class="result-head"><span>KẾT QUẢ TRA CỨU</span><span class="count">'+found.length+' xe</span></div>'+
+ found.slice(0,60).map(v=>{
+  const plate=String(v.plate||v.key||v.vin||'Chưa có biển số');
+  const model=String(v.model||'Chưa cập nhật dòng xe');
+  const pos=positionText(v);
+  const noPos=pos==='Chưa xếp vị trí';
+  return '<article class="card"><div class="top"><div><div class="plate">'+highlight(plate,q)+'</div><div class="model">'+escapeHtml(model)+'</div></div><div class="pos '+(noPos?'none':'')+'">'+escapeHtml(pos)+'</div></div><div class="foot"><span>Xe đang tồn bãi</span><span>Thông tin tra cứu</span></div></article>';
+ }).join('')+(found.length>60?'<div class="hint">Hiển thị 60 kết quả đầu tiên. Nhập thêm ký tự để thu hẹp tìm kiếm.</div>':'');
+}
+async function loadData(){
+ if(loading)return;loading=true;
+ try{
+  const url=DATABASE_URL+'/'+PUBLIC_PATH+'.json';
+  const res=await fetch(url,{method:'GET',cache:'no-store'});
+  const data=await res.json().catch(()=>null);
+  if(!res.ok||data?.error)throw new Error(data?.error||('HTTP '+res.status));
+  rows=Array.isArray(data)?data.filter(Boolean):Object.entries(data||{}).map(([key,value])=>({...value,key}));
+  lastUpdated=Date.now();
+  $('updated').textContent='Tải lúc '+new Date(lastUpdated).toLocaleTimeString('vi-VN',{hour:'2-digit',minute:'2-digit'});
+  setStatus('Đã kết nối · '+rows.length+' xe','ok');
+  render();
+ }catch(err){
+  const msg=String(err?.message||err);
+  if(/permission|denied|401|403/i.test(msg)){
+   setStatus('Firebase chưa cấp quyền đọc công khai','err');
+   $('results').innerHTML='<div class="hint">Chưa được cấp quyền đọc dữ liệu Viewer.<br>Admin cần xuất bản danh sách tra cứu và cấu hình quyền chỉ đọc công khai cho nhánh viewer_public.</div>';
+  }else{
+   setStatus('Không kết nối được dữ liệu','err');
+   if(!rows.length)$('results').innerHTML='<div class="hint">Không thể tải dữ liệu lúc này. Vui lòng kiểm tra kết nối Internet rồi thử lại.</div>';
+  }
+ }finally{loading=false;}
+}
+$('q').addEventListener('input',render);
+$('clear').addEventListener('click',()=>{$('q').value='';render();$('q').focus();});
+loadData();
+setInterval(loadData,REFRESH_MS);
+</script>
+</body>
+</html>
